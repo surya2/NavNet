@@ -1,19 +1,3 @@
-// gradient_kernel.cpp
-//
-// Vitis HLS version of computeGradientRows / calculatePartialX / calculatePartialY.
-//
-// Architecture (read top to bottom, it is also the data flow):
-//
-//   DDR --load_pixels--> [stream] --compute_gradients--> [stream] --store_gradients--> DDR
-//
-//   * load / compute / store are three hardware blocks running at the same time
-//     (#pragma HLS DATAFLOW), connected by FIFOs (hls::stream).
-//   * compute_gradients receives ONE pixel per clock cycle in raster order and keeps
-//     the last 2K rows in on-chip memory (line buffers) plus a (2K+1)x(2K+1)
-//     sliding window of registers. Every pixel is read from DDR exactly once.
-//   * calculatePartialX / calculatePartialY become partial_along<true/false>: two small
-//     circuits that sit side by side and both produce a result on every clock cycle.
-
 #include "gradient_kernel.h"
 
 #include <hls_stream.h>
@@ -51,7 +35,7 @@ static float partial_along(const Pixel line[WIN])
     Pixel plus = center;
     Pixel minus = center;
 
-    for (int d = 1; d <= GRAD_K; ++d)
+    for (int d = 1; d <= GRAD_K; d++)
     {
 #pragma HLS UNROLL
         if (!hasIncNeighbor && line[GRAD_K + d].valid)
